@@ -3,30 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>스페인·포르투갈 9박 10일 최적 일정 가이드</title>
+    <title>스페인·포르투갈(그라나다 추가) 9박 10일 가이드</title>
     
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
 
-    <!-- Chosen Palette: Warm Sand & Terracotta (Warm neutral background, earthy orange and blue accents for Spain/Portugal vibe) -->
-    <!-- Application Structure Plan: The SPA is structured as an interactive dashboard. 
-         1. Hero/Overview: Sets the context and high-level strategy.
-         2. Interactive Route & Itinerary: A tabbed interface allowing users to explore the trip city-by-city. This chunking makes the 10-day plan digestible.
-         3. Logistics & Tips Grid: Actionable advice presented in cards for easy scanning.
-         4. Budget Breakdown: A visual representation of costs using a donut chart.
-         This structure transforms a linear document into an explorable tool, prioritizing user control and clear information hierarchy. -->
+    <!-- Chosen Palette: Alhambra Sunset (Warm terracotta, deep orange, and mediterranean blue) -->
+    <!-- Application Structure Plan: 
+         1. Summary Header: High-level changes (Granada inclusion).
+         2. Tabbed City Navigation: Now includes Granada as a key stop.
+         3. Andalusia Strategy: Specifically addresses the complex Seville-Granada-Lisbon segment.
+         4. Dynamic Budget: Reflects the addition of another city and inter-city transport.
+         The structure is designed to show the flow of a multi-city tour while keeping daily tasks manageable. -->
     <!-- Visualization & Content Choices: 
-         - Daily Itinerary -> Goal: Organize/Explore -> Presentation: Interactive Tabbed Layout -> Justification: Prevents information overload, allows focus on specific locations. Method: HTML/Tailwind + JS logic.
-         - Budget -> Goal: Inform/Proportions -> Presentation: Doughnut Chart -> Justification: Best for showing parts of a whole (total budget). Method: Chart.js (Canvas).
-         - Transport/Tips -> Goal: Inform -> Presentation: Card Grid -> Justification: Easy to read distinct pieces of advice. Method: HTML/Tailwind.
+         - Itinerary Tabs -> Added Granada (GRX) tab.
+         - Transport Grid -> Updated to reflect Train/Bus between Seville and Granada.
+         - Budget Chart -> Adjusted for Granada entry fees and additional travel leg.
          - Confirming NO SVG/Mermaid used. -->
     <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
 
     <style>
         body {
             font-family: 'Noto Sans KR', sans-serif;
-            background-color: #fcfbf9; /* Warm sand */
+            background-color: #fdfaf7; 
             color: #333333;
         }
         
@@ -40,25 +40,18 @@
             max-height: 400px;
         }
 
-        @media (min-width: 768px) {
-            .chart-container {
-                height: 350px;
-            }
-        }
-
         .tab-btn {
             transition: all 0.3s ease;
         }
         .tab-btn.active {
-            background-color: #d97706; /* Amber-600 */
+            background-color: #c2410c; /* Orange-700 */
             color: white;
-            border-color: #d97706;
+            border-color: #c2410c;
         }
         .tab-btn:hover:not(.active) {
-            background-color: #fef3c7; /* Amber-50 */
+            background-color: #ffedd5; 
         }
 
-        /* Custom scrollbar for itinerary list */
         .itinerary-scroll::-webkit-scrollbar {
             width: 6px;
         }
@@ -67,11 +60,8 @@
             border-radius: 4px;
         }
         .itinerary-scroll::-webkit-scrollbar-thumb {
-            background: #cbd5e1; 
+            background: #fdba74; 
             border-radius: 4px;
-        }
-        .itinerary-scroll::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8; 
         }
     </style>
 </head>
@@ -80,12 +70,12 @@
     <!-- Header -->
     <header class="bg-white shadow-sm sticky top-0 z-50">
         <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
-            <h1 class="text-xl font-bold text-amber-700">✈️ SP·PT Planner</h1>
+            <h1 class="text-xl font-bold text-orange-700">🇪🇸🇵🇹 Granada Edition</h1>
             <nav class="hidden md:flex space-x-6 text-sm font-medium text-gray-600">
-                <a href="#overview" class="hover:text-amber-600 transition">전체 전략</a>
-                <a href="#itinerary" class="hover:text-amber-600 transition">상세 일정</a>
-                <a href="#logistics" class="hover:text-amber-600 transition">이동 및 숙소</a>
-                <a href="#budget" class="hover:text-amber-600 transition">예산 가이드</a>
+                <a href="#overview" class="hover:text-orange-600 transition">전체 전략</a>
+                <a href="#itinerary" class="hover:text-orange-600 transition">상세 일정</a>
+                <a href="#logistics" class="hover:text-orange-600 transition">이동 전략</a>
+                <a href="#budget" class="hover:text-orange-600 transition">예산</a>
             </nav>
         </div>
     </header>
@@ -94,28 +84,27 @@
 
         <!-- Section: Overview -->
         <section id="overview" class="pt-4">
-            <div class="bg-amber-50 rounded-2xl p-8 md:p-12 shadow-sm border border-amber-100">
-                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">스페인·포르투갈 9박 10일 완성형 루트</h2>
+            <div class="bg-orange-50 rounded-2xl p-8 md:p-12 shadow-sm border border-orange-100">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">그라나다가 포함된 최적의 9박 10일</h2>
                 <p class="text-lg text-gray-600 mb-8 max-w-3xl">
-                    여성 2인 여행자를 위한 안전하고 효율적인 최적의 동선. 8월 성수기의 더위와 혼잡도를 고려하여 선택과 집중을 통해 만족도를 극대화하는 여행 계획입니다. 
-                    아래 인터랙티브 가이드를 통해 일정을 탐색해보세요.
+                    안달루시아의 보석 <b>그라나다</b>를 추가하여 스페인의 역사적 깊이를 더했습니다. 8월의 기온을 고려해 바르셀로나에서 세비야로, 다시 그라나다를 거쳐 포르투갈로 넘어가는 '안달루시아 삼각 루트'를 적용했습니다.
                 </p>
                 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                        <div class="text-2xl mb-2">📍</div>
-                        <h3 class="font-bold text-lg mb-2 text-amber-700">핵심 루트</h3>
-                        <p class="text-sm text-gray-600">바르셀로나(3박) &rarr; 세비야(2박) &rarr; 리스본(2박) &rarr; 포르투(2박). <br>이동 동선을 최소화한 바르셀로나 IN, 포르투 OUT 일정.</p>
+                        <div class="text-2xl mb-2">🕌</div>
+                        <h3 class="font-bold text-lg mb-2 text-orange-700">그라나다 추가</h3>
+                        <p class="text-sm text-gray-600">알람브라 궁전 관람과 알바이신 지구 야경을 일정에 포함. 세비야의 일정을 1박으로 압축하여 효율성 확보.</p>
                     </div>
                     <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                        <div class="text-2xl mb-2">🎯</div>
-                        <h3 class="font-bold text-lg mb-2 text-amber-700">전략적 선택</h3>
-                        <p class="text-sm text-gray-600">알람브라 예약이 어려운 그라나다 대신 <b>세비야</b> 선택. 축구 관람이 없고 일정이 촉박하여 <b>마드리드</b>는 과감히 제외.</p>
+                        <div class="text-2xl mb-2">🚆</div>
+                        <h3 class="font-bold text-lg mb-2 text-orange-700">동선 최적화</h3>
+                        <p class="text-sm text-gray-600">세비야에서 그라나다까지 열차(ALV) 이동 후, 그라나다에서 리스본으로 야간 버스 또는 항공 연결 전략.</p>
                     </div>
                     <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                        <div class="text-2xl mb-2">🛡️</div>
-                        <h3 class="font-bold text-lg mb-2 text-amber-700">안전 최우선</h3>
-                        <p class="text-sm text-gray-600">접근성 좋고 안전한 중심가 위주의 숙소 선정 및 여성 여행자를 위한 낮 시간대 이동 권장.</p>
+                        <div class="text-2xl mb-2">🍦</div>
+                        <h3 class="font-bold text-lg mb-2 text-orange-700">무료 타파스 문화</h3>
+                        <p class="text-sm text-gray-600">음료 한 잔당 안주 한 접시가 무료인 그라나다만의 독특한 미식 문화를 경험할 수 있도록 식단 배치.</p>
                     </div>
                 </div>
             </div>
@@ -124,340 +113,204 @@
         <!-- Section: Interactive Itinerary -->
         <section id="itinerary">
             <div class="mb-6">
-                <h2 class="text-2xl font-bold text-gray-800 mb-2">인터랙티브 상세 일정</h2>
-                <p class="text-gray-600">각 도시를 클릭하여 일자별 상세 스케줄, 추천 식당, 이동 정보를 확인하세요.</p>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">일자별 상세 일정</h2>
+                <p class="text-gray-600">도시명을 클릭하면 그라나다가 포함된 새로운 10일 계획을 확인할 수 있습니다.</p>
             </div>
 
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col md:flex-row min-h-[500px]">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col md:flex-row min-h-[550px]">
                 
                 <!-- City Tabs Sidebar -->
                 <div class="w-full md:w-1/4 bg-gray-50 p-4 border-b md:border-b-0 md:border-r border-gray-200 flex flex-row md:flex-col gap-2 overflow-x-auto">
-                    <button onclick="changeCity('bcn')" id="btn-bcn" class="tab-btn active flex-1 md:flex-none text-left px-4 py-3 rounded-lg border border-gray-300 font-medium whitespace-nowrap">
-                        1. 바르셀로나 <span class="text-xs font-normal block md:inline text-gray-500">(Day 1~3)</span>
+                    <button onclick="changeCity('bcn')" id="btn-bcn" class="tab-btn active text-left px-4 py-3 rounded-lg border border-gray-300 font-medium whitespace-nowrap">
+                        1. 바르셀로나 <span class="text-xs font-normal block md:inline text-gray-500">(1~3일차)</span>
                     </button>
-                    <button onclick="changeCity('svq')" id="btn-svq" class="tab-btn flex-1 md:flex-none text-left px-4 py-3 rounded-lg border border-gray-300 font-medium whitespace-nowrap">
-                        2. 세비야 <span class="text-xs font-normal block md:inline text-gray-500">(Day 4~5)</span>
+                    <button onclick="changeCity('svq')" id="btn-svq" class="tab-btn text-left px-4 py-3 rounded-lg border border-gray-300 font-medium whitespace-nowrap">
+                        2. 세비야 <span class="text-xs font-normal block md:inline text-gray-500">(4일차)</span>
                     </button>
-                    <button onclick="changeCity('lis')" id="btn-lis" class="tab-btn flex-1 md:flex-none text-left px-4 py-3 rounded-lg border border-gray-300 font-medium whitespace-nowrap">
-                        3. 리스본 <span class="text-xs font-normal block md:inline text-gray-500">(Day 6~7)</span>
+                    <button onclick="changeCity('grx')" id="btn-grx" class="tab-btn text-left px-4 py-3 rounded-lg border border-gray-300 font-medium whitespace-nowrap">
+                        3. 그라나다 <span class="text-xs font-normal block md:inline text-gray-500">(5일차)</span>
                     </button>
-                    <button onclick="changeCity('opo')" id="btn-opo" class="tab-btn flex-1 md:flex-none text-left px-4 py-3 rounded-lg border border-gray-300 font-medium whitespace-nowrap">
-                        4. 포르투 <span class="text-xs font-normal block md:inline text-gray-500">(Day 8~10)</span>
+                    <button onclick="changeCity('lis')" id="btn-lis" class="tab-btn text-left px-4 py-3 rounded-lg border border-gray-300 font-medium whitespace-nowrap">
+                        4. 리스본 <span class="text-xs font-normal block md:inline text-gray-500">(6~7일차)</span>
+                    </button>
+                    <button onclick="changeCity('opo')" id="btn-opo" class="tab-btn text-left px-4 py-3 rounded-lg border border-gray-300 font-medium whitespace-nowrap">
+                        5. 포르투 <span class="text-xs font-normal block md:inline text-gray-500">(8~10일차)</span>
                     </button>
                 </div>
 
                 <!-- Itinerary Content Area -->
-                <div class="w-full md:w-3/4 p-6 md:p-8 itinerary-scroll overflow-y-auto max-h-[600px]" id="itinerary-content">
+                <div class="w-full md:w-3/4 p-6 md:p-8 itinerary-scroll overflow-y-auto max-h-[650px]" id="itinerary-content">
                     <!-- Content will be injected by JavaScript -->
                 </div>
 
             </div>
         </section>
 
-        <!-- Section: Logistics & Transport -->
+        <!-- Section: Logistics -->
         <section id="logistics">
             <div class="mb-6">
-                <h2 class="text-2xl font-bold text-gray-800 mb-2">이동 전략 및 숙소 가이드</h2>
-                <p class="text-gray-600">8월의 무더위와 안전을 고려한 최적의 이동 수단과 숙박 지역 정보입니다.</p>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">안달루시아 횡단 전략</h2>
+                <p class="text-gray-600">그라나다가 추가됨에 따라 변화된 주요 이동 경로를 확인하세요.</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- Transport Strategy -->
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
-                    <h3 class="text-lg font-bold mb-4 text-blue-700 flex items-center"><span class="text-2xl mr-2">🚄</span> 도시 간 이동 전략</h3>
-                    <ul class="space-y-4">
-                        <li class="flex items-start">
-                            <span class="inline-block w-24 font-bold text-gray-700 shrink-0">BCN &rarr; SVQ</span>
-                            <div class="text-sm text-gray-600">
-                                <span class="font-semibold text-blue-600">항공 (Vueling 등)</span><br>
-                                폭염 속 5시간 기차는 고역. 1시간 40분 소요되는 저가항공을 2~3개월 전 예약 추천.
-                            </div>
-                        </li>
-                        <li class="flex items-start">
-                            <span class="inline-block w-24 font-bold text-gray-700 shrink-0">SVQ &rarr; LIS</span>
-                            <div class="text-sm text-gray-600">
-                                <span class="font-semibold text-blue-600">버스 (ALSA)</span><br>
-                                기차 연결이 불편하여 버스가 가장 현실적. 6-7시간 소요. 여성 2인 안전을 위해 주간 이동 권장.
-                            </div>
-                        </li>
-                        <li class="flex items-start">
-                            <span class="inline-block w-24 font-bold text-gray-700 shrink-0">LIS &rarr; OPO</span>
-                            <div class="text-sm text-gray-600">
-                                <span class="font-semibold text-blue-600">기차 (CP)</span><br>
-                                국영철도 'Alfa Pendular' 예약. 약 3시간 소요되며 빠르고 쾌적함.
-                            </div>
-                        </li>
-                    </ul>
+                    <h3 class="text-lg font-bold mb-4 text-orange-700 flex items-center"><span class="text-2xl mr-2">🚆</span> 세비야 &rarr; 그라나다 이동</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        <b>이동 수단:</b> 렌페(Renfe) 또는 ALSA 버스<br>
+                        <b>소요 시간:</b> 약 2시간 30분 ~ 3시간<br>
+                        <b>팁:</b> 오전 일찍 세비야에서 그라나다로 이동하여, 그라나다의 오후 타임 알람브라 궁전 입장을 노리는 것이 가장 효율적입니다.
+                    </p>
                 </div>
-
-                <!-- Accommodation Strategy -->
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
-                    <h3 class="text-lg font-bold mb-4 text-green-700 flex items-center"><span class="text-2xl mr-2">🏨</span> 숙소 위치 추천 (안전 최우선)</h3>
-                    <ul class="space-y-4">
-                        <li class="pb-3 border-b border-gray-100">
-                            <span class="font-bold text-gray-800 block">바르셀로나: 에이샴플레 (Eixample)</span>
-                            <span class="text-sm text-gray-600">안전하고 깔끔하며 명소 이동 용이. (주의: 라발 지구는 치안 문제로 제외)</span>
-                        </li>
-                        <li class="pb-3 border-b border-gray-100">
-                            <span class="font-bold text-gray-800 block">세비야: 산타크루즈 (Santa Cruz) 또는 대성당 근처</span>
-                            <span class="text-sm text-gray-600">모든 주요 관광지를 안전하게 도보로 이동 가능.</span>
-                        </li>
-                        <li class="pb-3 border-b border-gray-100">
-                            <span class="font-bold text-gray-800 block">리스본: 바이샤 (Baixa) 또는 치아두 (Chiado)</span>
-                            <span class="text-sm text-gray-600">리스본의 중심지로 교통 접근성이 가장 우수.</span>
-                        </li>
-                        <li>
-                            <span class="font-bold text-gray-800 block">포르투: 상벤투 (São Bento) 역 근처</span>
-                            <span class="text-sm text-gray-600">언덕이 많은 지형이므로 평지인 역 근처나 리베이라 지구 추천.</span>
-                        </li>
-                    </ul>
+                    <h3 class="text-lg font-bold mb-4 text-blue-700 flex items-center"><span class="text-2xl mr-2">✈️</span> 그라나다 &rarr; 리스본 이동</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        <b>이동 수단:</b> 항공(직항 드묾, 마드리드 경유) 또는 야간 버스<br>
+                        <b>소요 시간:</b> 야간 버스 약 10시간 / 항공 약 4시간<br>
+                        <b>팁:</b> 체력 관리를 위해 마드리드를 거치는 항공편을 추천하지만, 예산 절약을 원한다면 리스본행 야간 ALSA 버스가 대안이 됩니다.
+                    </p>
                 </div>
             </div>
         </section>
 
-        <!-- Section: Budget & Tips -->
+        <!-- Section: Budget -->
         <section id="budget" class="grid grid-cols-1 lg:grid-cols-2 gap-8 pb-12">
-            
-            <!-- Budget Breakdown (Chart.js) -->
             <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-200">
-                <h2 class="text-2xl font-bold text-gray-800 mb-2">예상 예산 가이드</h2>
-                <p class="text-sm text-gray-500 mb-6">1인 기준, 8월 성수기 (총 예상: 약 440~480만 원)</p>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">수정된 예상 예산</h2>
+                <p class="text-sm text-gray-500 mb-6">도시 추가에 따른 입장료 및 교통비 상승분 반영 (1인 기준)</p>
                 
                 <div class="chart-container">
                     <canvas id="budgetChart"></canvas>
                 </div>
                 
                 <div class="mt-6 grid grid-cols-2 gap-4 text-sm">
-                    <div class="flex flex-col"><span class="text-gray-500">항공권 (경유)</span><span class="font-bold">약 180만 원</span></div>
-                    <div class="flex flex-col"><span class="text-gray-500">숙소 (9박/인당)</span><span class="font-bold">약 130만 원</span></div>
-                    <div class="flex flex-col"><span class="text-gray-500">식비 (일 8~9만)</span><span class="font-bold">약 80만 원</span></div>
-                    <div class="flex flex-col"><span class="text-gray-500">교통비 (도시간)</span><span class="font-bold">약 30만 원</span></div>
+                    <div class="flex flex-col"><span class="text-gray-500">항공권 (국제선)</span><span class="font-bold">약 180만 원</span></div>
+                    <div class="flex flex-col"><span class="text-gray-500">숙소 (9박 분담)</span><span class="font-bold">약 135만 원</span></div>
+                    <div class="flex flex-col"><span class="text-gray-500">도시 간 교통비</span><span class="font-bold">약 45만 원</span></div>
+                    <div class="flex flex-col"><span class="text-gray-500">식비 및 기타</span><span class="font-bold">약 100만 원</span></div>
                 </div>
             </div>
 
-            <!-- Survival Tips -->
-            <div class="bg-rose-50 p-6 md:p-8 rounded-2xl shadow-sm border border-rose-100">
-                <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center"><span class="text-2xl mr-2">⚠️</span> 여행 꿀팁 & 주의사항</h2>
-                
-                <div class="space-y-6">
-                    <div class="bg-white p-4 rounded-lg shadow-sm border border-rose-50">
-                        <h4 class="font-bold text-rose-700 mb-1">🔥 8월 더위 생존 전략</h4>
-                        <p class="text-sm text-gray-700">남부(세비야)는 낮 40도를 넘습니다. <b>오후 2시~5시</b>는 호텔 휴식이나 에어컨이 있는 실내(미술관, 쇼핑몰) 일정으로 피신하는 것이 필수입니다.</p>
-                    </div>
-                    
-                    <div class="bg-white p-4 rounded-lg shadow-sm border border-rose-50">
-                        <h4 class="font-bold text-rose-700 mb-1">🔒 소매치기 철벽 방어</h4>
-                        <p class="text-sm text-gray-700">스마트폰 스트랩 필수, 가방은 항상 몸 앞쪽으로. 식당 야외 테이블 위에 스마트폰을 올려두는 행위는 절대 금물입니다.</p>
-                    </div>
-
-                    <div class="bg-white p-4 rounded-lg shadow-sm border border-rose-50">
-                        <h4 class="font-bold text-rose-700 mb-1">🎫 사전 예약 필수 리스트</h4>
-                        <p class="text-sm text-gray-700">현장 구매는 불가능합니다. 출국 전 반드시 한국에서 예약하세요.<br>
-                        <span class="inline-block mt-1 bg-rose-100 text-rose-800 px-2 py-1 rounded text-xs font-bold">사그라다 파밀리아</span>
-                        <span class="inline-block mt-1 bg-rose-100 text-rose-800 px-2 py-1 rounded text-xs font-bold">구엘 공원</span>
-                        <span class="inline-block mt-1 bg-rose-100 text-rose-800 px-2 py-1 rounded text-xs font-bold">세비야 알카사르</span></p>
-                    </div>
-                </div>
+            <div class="bg-orange-50 p-6 md:p-8 rounded-2xl shadow-sm border border-orange-100">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">그라나다 방문 시 주의사항</h2>
+                <ul class="space-y-4 text-sm text-gray-700">
+                    <li class="flex items-start">
+                        <span class="bg-orange-200 text-orange-800 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold mr-2 mt-0.5">1</span>
+                        <span><b>나스리 궁전 입장 시간:</b> 알람브라 전체 입장 시간과 별도로 '나스리 궁전' 입장 시간은 매우 엄격합니다. 5분만 늦어도 입장이 불가능하므로 예약 시간 20분 전 대기 필수.</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="bg-orange-200 text-orange-800 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold mr-2 mt-0.5">2</span>
+                        <span><b>언덕 지형:</b> 알바이신 지구는 돌길과 언덕이 많습니다. 편한 운동화가 필수이며, 야간에 여성 두 분이 골목 깊숙이 들어가는 것은 자제하세요.</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="bg-orange-200 text-orange-800 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold mr-2 mt-0.5">3</span>
+                        <span><b>타파스 에티켓:</b> 그라나다는 술을 시키면 타파스가 무료로 나오지만, 메뉴 선택이 안 되는 경우가 많습니다. '무료'이므로 감사히 즐기는 문화입니다.</span>
+                    </li>
+                </ul>
             </div>
-
         </section>
 
     </main>
 
-    <footer class="bg-gray-800 text-gray-400 py-6 text-center text-sm">
-        <p>안전하고 행복한 스페인·포르투갈 여행이 되시길 바랍니다.</p>
-    </footer>
-
     <script>
-        // Data Storage: Itinerary Data
+        // Updated Itinerary Data with Granada
         const itineraryData = {
             bcn: [
-                { day: "Day 1", title: "바르셀로나 도착 및 적응", 
-                  morning: "인천 출발 후 바르셀로나 도착 (오후 도착 가정), 숙소 체크인 및 짐 풀기", 
-                  afternoon: "숙소 주변 지리 파악 및 휴식",
-                  evening: "카탈루냐 광장 주변 산책 및 '고딕 지구' 가벼운 탐방",
-                  food: "Vinitus (꿀대구 타파스 맛집 - 웨이팅 필수)" },
-                { day: "Day 2", title: "가우디의 도시 바르셀로나", 
-                  morning: "사그라다 파밀리아 내부 관람 (09:00 예약 권장)", 
-                  afternoon: "구엘 공원 관람 후 그라시아 거리 쇼핑 (자라, 망고 등 스페인 브랜드)",
-                  evening: "카사 바트요 & 카사 밀라 외관 야경 관람",
-                  food: "Cervecería Catalana (현지인 추천 타파스)" },
-                { day: "Day 3", title: "바르셀로나의 여유와 미식", 
-                  morning: "보케리아 시장 구경 및 조식, 람블라스 거리 산책", 
-                  afternoon: "바르셀로네타 해변 휴식 또는 피카소 미술관 방문",
-                  evening: "몬주익 분수쇼 (운영 여부 확인 필수) 또는 벙커 야경 감상",
-                  food: "7 Portes (전통 있는 빠에야 맛집)" }
+                { day: "1일차", title: "바르셀로나 입국 및 휴식", morning: "인천 출발 및 도착", afternoon: "숙소 체크인 및 짐 정리", evening: "카탈루냐 광장 및 람블라스 거리 산책", food: "Vinitus (꿀대구 필수)" },
+                { day: "2일차", title: "가우디 집중 투어", morning: "사그라다 파밀리아 내부 관람", afternoon: "구엘 공원 및 그라시아 거리", evening: "카사 바트요 야경 감상", food: "Cervecería Catalana" },
+                { day: "3일차", title: "해변과 고딕 지구", morning: "보케리아 시장 및 고딕 지구", afternoon: "바르셀로네타 해변 휴식", evening: "벙커(Bunkers del Carmel) 일몰 야경", food: "La Rita (가성비 런치 코스)" }
             ],
             svq: [
-                { day: "Day 4", title: "안달루시아의 심장 세비야로 이동", 
-                  morning: "[이동] 바르셀로나 공항 &rarr; 세비야행 국내선 탑승", 
-                  afternoon: "세비야 숙소 체크인 후 세비야 대성당 & 히랄다 탑 관람",
-                  evening: "스페인 광장 (해가 질 무렵 방문하면 가장 아름다움)",
-                  food: "Bodega Santa Cruz (가성비 최고의 서서 먹는 타파스)" },
-                { day: "Day 5", title: "세비야의 열정과 감성", 
-                  morning: "세비야 알카사르 궁전 (왕좌의 게임 촬영지)", 
-                  afternoon: "산타크루즈 지구 좁은 골목길 산책 및 쇼핑 (폭염 시 실내 휴식)",
-                  evening: "정통 플라멩코 공연 관람 (에스파냐 광장 인근 공연장)",
-                  food: "La Brunilda (감각적인 퓨전 타파스)" }
+                { day: "4일차", title: "열정의 세비야", morning: "[항공] 바르셀로나 &rarr; 세비야 이동", afternoon: "세비야 대성당 및 스페인 광장", evening: "플라멩코 공연 관람 및 야경 산책", food: "Bodega Santa Cruz" }
+            ],
+            grx: [
+                { day: "5일차", title: "알람브라의 궁전 그라나다", morning: "[기차] 세비야 &rarr; 그라나다 이동", afternoon: "알람브라 궁전 (나스리 궁전 포함) 관람", evening: "산 니콜라스 전망대 일몰 및 알바이신 산책", food: "Los Diamantes (무료 타파스 성지)" }
             ],
             lis: [
-                { day: "Day 6", title: "국경을 넘어 리스본으로", 
-                  morning: "[이동] 세비야에서 리스본행 버스 탑승 (약 6-7시간 소요, 일찍 출발 권장)", 
-                  afternoon: "리스본 도착 및 숙소 체크인, 시내 전망대(Santa Justa 등) 방문",
-                  evening: "알파마 지구 골목길 산책 및 파두(Fado) 감상",
-                  food: "Time Out Market (리스본의 모든 맛집이 모인 푸드홀)" },
-                { day: "Day 7", title: "벨렘 지구와 에그타르트", 
-                  morning: "벨렘 지구 이동, 제로니무스 수도원 및 벨렘탑 관람", 
-                  afternoon: "원조 에그타르트 맛보기, 28번 노란 전차 탑승",
-                  evening: "리스본 상 조르제 성에서 일몰 감상",
-                  food: "Cervejaria Ramiro (신선한 해산물 전문점 - 대기 필수), Pastéis de Belém (에그타르트)" }
+                { day: "6일차", title: "포르투갈 리스본 입성", morning: "[항공/버스] 그라나다 &rarr; 리스본 이동", afternoon: "숙소 체크인 및 시내 조망(전망대)", evening: "타임아웃 마켓 및 강변 산책", food: "Time Out Market" },
+                { day: "7일차", title: "벨렘과 리스본의 정취", morning: "제로니무스 수도원 및 벨렘탑", afternoon: "벨렘 에그타르트(Pasteis de Belem), 28번 트램 타기", evening: "상 조르제 성 야경", food: "Cervejaria Ramiro (해산물)" }
             ],
             opo: [
-                { day: "Day 8", title: "세상의 끝에서 포르투로", 
-                  morning: "[이동] 기차역 이동 및 포르투행 기차 탑승 (약 3시간)", 
-                  afternoon: "포르투 도착, 볼량 시장 및 산투 일데폰수 성당(아줄레주 벽면)",
-                  evening: "루이스 1세 다리 건너편 빌라 노바 드 가이아 언덕에서 포르투 야경",
-                  food: "Cantina 32 (힙한 분위기의 포르투 맛집)" },
-                { day: "Day 9", title: "가장 아름다운 도시, 포르투", 
-                  morning: "렐루 서점(해리포터 모티브), 클레리구스 탑", 
-                  afternoon: "리베이라 지구 카페에서 강변 감상, 포트 와인 와이너리 투어",
-                  evening: "강변 버스킹 음악과 함께 마지막 밤 만찬",
-                  food: "Tapabento (상벤투역 근처 숨은 맛집)" },
-                { day: "Day 10", title: "귀국 준비", 
-                  morning: "기념품 쇼핑 (쿠투 치약, 정어리 통조림, 와인 등)", 
-                  afternoon: "[이동] 포르투 공항 이동 및 출국",
-                  evening: "기내 숙박",
-                  food: "자유 식사" }
+                { day: "8일차", title: "낭만 도시 포르투 이동", morning: "[기차] 리스본 &rarr; 포르투 이동", afternoon: "상벤투 역 아줄레주 및 볼량 시장", evening: "루이스 1세 다리 일몰 및 강변 맥주", food: "Cantina 32" },
+                { day: "9일차", title: "포르투의 감성", morning: "렐루 서점 및 클레리구스 탑", afternoon: "와이너리 투어 및 강변 카페 휴식", evening: "마지막 밤 만찬", food: "Tapabento" },
+                { day: "10일차", title: "귀국 준비", morning: "기념품 쇼핑 및 체크아웃", afternoon: "포르투 공항 이동 및 출국", evening: "기내 숙박", food: "자유 식사" }
             ]
         };
 
         const cityInfo = {
-            bcn: { title: "바르셀로나", desc: "가우디 건축과 다채로운 쇼핑의 성지" },
-            svq: { title: "세비야", desc: "안달루시아의 정취와 플라멩코의 도시" },
-            lis: { title: "리스본", desc: "포르투갈의 감성이 물씬 풍기는 수도" },
-            opo: { title: "포르투", desc: "도루 강변의 낭만과 와인의 도시" }
-        }
+            bcn: { title: "바르셀로나", desc: "가우디의 숨결이 닿은 예술의 도시" },
+            svq: { title: "세비야", desc: "강렬한 플라멩코와 대성당의 위엄" },
+            grx: { title: "그라나다", desc: "이슬람과 가톨릭이 공존하는 안달루시아의 꽃" },
+            lis: { title: "리스본", desc: "언덕 위의 노란 트램과 대항해 시대의 유산" },
+            opo: { title: "포르투", desc: "도루 강변의 낭만과 깊은 와인의 향기" }
+        };
 
-        // Logic: Render Itinerary
         function renderItinerary(cityKey) {
             const container = document.getElementById('itinerary-content');
             const data = itineraryData[cityKey];
             const info = cityInfo[cityKey];
             
-            let html = `<div class="mb-6 border-b border-gray-100 pb-4">
-                            <h3 class="text-2xl font-bold text-amber-700">${info.title}</h3>
+            let html = `<div class="mb-6 border-b border-orange-100 pb-4">
+                            <h3 class="text-2xl font-bold text-orange-700">${info.title}</h3>
                             <p class="text-gray-500">${info.desc}</p>
                         </div>
-                        <div class="space-y-6 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-gray-300 before:to-transparent">`;
+                        <div class="space-y-6 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-orange-200 before:to-transparent">`;
 
-            data.forEach((day, index) => {
+            data.forEach((day) => {
                 html += `
-                    <div class="relative flex items-start justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
-                        <!-- Icon -->
-                        <div class="flex items-center justify-center w-10 h-10 rounded-full border border-white bg-amber-100 text-amber-700 shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 font-bold text-sm z-10">
-                            ${day.day.replace('Day ', '')}
+                    <div class="relative flex items-start group">
+                        <div class="flex items-center justify-center w-10 h-10 rounded-full border-2 border-white bg-orange-100 text-orange-700 shadow shrink-0 font-bold text-xs z-10">
+                            ${day.day}
                         </div>
-                        
-                        <!-- Card -->
-                        <div class="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-white p-5 rounded-xl shadow-sm border border-gray-100">
-                            <h4 class="font-bold text-lg text-gray-800 mb-1">${day.day}: ${day.title}</h4>
-                            <div class="space-y-2 mt-3 text-sm">
-                                <p><span class="inline-block bg-amber-50 text-amber-800 px-2 py-0.5 rounded mr-2 font-medium">오전</span> <span class="text-gray-600">${day.morning}</span></p>
-                                <p><span class="inline-block bg-amber-50 text-amber-800 px-2 py-0.5 rounded mr-2 font-medium">오후</span> <span class="text-gray-600">${day.afternoon}</span></p>
-                                <p><span class="inline-block bg-gray-100 text-gray-800 px-2 py-0.5 rounded mr-2 font-medium">저녁</span> <span class="text-gray-600">${day.evening}</span></p>
-                            </div>
-                            <div class="mt-4 pt-3 border-t border-gray-50 flex items-start">
-                                <span class="text-lg mr-2">🍽️</span>
-                                <span class="text-sm font-medium text-amber-700">${day.food}</span>
+                        <div class="ml-6 bg-white p-5 rounded-xl shadow-sm border border-gray-100 w-full">
+                            <h4 class="font-bold text-lg text-gray-800 mb-3">${day.title}</h4>
+                            <div class="grid grid-cols-1 gap-2 text-sm">
+                                <p><span class="font-semibold text-orange-600">오전:</span> ${day.morning}</p>
+                                <p><span class="font-semibold text-orange-600">오후:</span> ${day.afternoon}</p>
+                                <p><span class="font-semibold text-orange-600">저녁:</span> ${day.evening}</p>
+                                <div class="mt-2 pt-2 border-t border-orange-50 text-orange-800 font-medium">🍴 추천: ${day.food}</div>
                             </div>
                         </div>
                     </div>
                 `;
             });
-
             html += `</div>`;
             container.innerHTML = html;
         }
 
-        // Logic: Handle Tab Clicks
         function changeCity(cityKey) {
-            // Update buttons state
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('active');
-                btn.classList.add('text-gray-600');
-            });
-            const activeBtn = document.getElementById(`btn-${cityKey}`);
-            activeBtn.classList.add('active');
-            activeBtn.classList.remove('text-gray-600');
-
-            // Render content
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`btn-${cityKey}`).classList.add('active');
             renderItinerary(cityKey);
         }
 
-        // Logic: Chart.js Initialization
         function initChart() {
             const ctx = document.getElementById('budgetChart').getContext('2d');
-            
-            // Data based on report: Flight 180, Hotel 130, Food 80, Transport 30, Misc 20
-            const data = {
-                labels: ['항공권', '숙소', '식비', '교통비', '기타(입장료 등)'],
-                datasets: [{
-                    data: [180, 130, 80, 30, 20],
-                    backgroundColor: [
-                        '#d97706', // amber-600
-                        '#fbbf24', // amber-400
-                        '#fcd34d', // amber-300
-                        '#60a5fa', // blue-400 (contrast for transport)
-                        '#9ca3af'  // gray-400
-                    ],
-                    borderWidth: 0,
-                    hoverOffset: 4
-                }]
-            };
-
-            const config = {
+            new Chart(ctx, {
                 type: 'doughnut',
-                data: data,
+                data: {
+                    labels: ['항공권', '숙소', '도시간 교통', '식비/입장료'],
+                    datasets: [{
+                        data: [180, 135, 45, 100],
+                        backgroundColor: ['#c2410c', '#f97316', '#fb923c', '#fdba74'],
+                        borderWidth: 0
+                    }]
+                },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
-                        legend: {
-                            position: 'right',
-                            labels: {
-                                font: { family: "'Noto Sans KR', sans-serif" },
-                                padding: 20
-                            }
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    let label = context.label || '';
-                                    if (label) {
-                                        label += ': ';
-                                    }
-                                    if (context.parsed !== null) {
-                                        label += context.parsed + '만 원';
-                                    }
-                                    return label;
-                                }
-                            },
-                            bodyFont: { family: "'Noto Sans KR', sans-serif" }
-                        }
+                        legend: { position: 'right' }
                     },
-                    cutout: '65%'
+                    cutout: '70%'
                 }
-            };
-
-            new Chart(ctx, config);
+            });
         }
 
-        // Initialize on load
-        window.addEventListener('DOMContentLoaded', () => {
-            changeCity('bcn'); // Load initial data
-            initChart();       // Load chart
-        });
-
+        window.onload = () => {
+            changeCity('bcn');
+            initChart();
+        };
     </script>
 </body>
 </html>
